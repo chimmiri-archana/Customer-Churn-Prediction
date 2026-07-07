@@ -17,7 +17,7 @@ def evaluate_model(
     y_test
 ):
     """
-    Evaluate the best model and save evaluation graphs.
+    Evaluate the best model and generate evaluation graphs.
     """
 
     os.makedirs("images", exist_ok=True)
@@ -53,10 +53,7 @@ def evaluate_model(
 
     # ---------------- Confusion Matrix ----------------
 
-    cm = confusion_matrix(
-        y_test,
-        predictions
-    )
+    cm = confusion_matrix(y_test, predictions)
 
     plt.figure(figsize=(6, 5))
 
@@ -114,3 +111,51 @@ def evaluate_model(
     plt.show()
 
     print("Model Comparison graph saved.")
+
+    # ---------------- Feature Importance ----------------
+
+    if hasattr(model, "feature_importances_"):
+
+        feature_importance = model.feature_importances_
+
+        feature_names = X_test.columns
+
+        importance_df = (
+            sns.load_dataset("tips")
+        )  # temporary initialization
+
+        import pandas as pd
+
+        importance_df = pd.DataFrame({
+            "Feature": feature_names,
+            "Importance": feature_importance
+        })
+
+        importance_df = importance_df.sort_values(
+            by="Importance",
+            ascending=False
+        )
+
+        plt.figure(figsize=(10, 6))
+
+        sns.barplot(
+            data=importance_df,
+            x="Importance",
+            y="Feature",
+            hue="Feature",
+            palette="mako",
+            legend=False
+        )
+
+        plt.title("Feature Importance")
+
+        plt.tight_layout()
+
+        plt.savefig(
+            "images/feature_importance.png"
+        )
+
+        plt.show()
+
+        print("Feature Importance graph saved.")
+        
