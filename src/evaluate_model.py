@@ -5,8 +5,7 @@ import seaborn as sns
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
-    classification_report,
-    ConfusionMatrixDisplay
+    classification_report
 )
 
 
@@ -25,6 +24,13 @@ def evaluate_model(
 
     predictions = model.predict(X_test)
 
+    # ---------------- Accuracy ----------------
+
+    accuracy = accuracy_score(
+        y_test,
+        predictions
+    )
+
     print("\n" + "=" * 60)
     print("BEST MODEL")
     print("=" * 60)
@@ -35,11 +41,6 @@ def evaluate_model(
     print("=" * 60)
     print(results_df.sort_values(by="Accuracy", ascending=False))
 
-    accuracy = accuracy_score(
-        y_test,
-        predictions
-    )
-
     print("\n" + "=" * 60)
     print("ACCURACY")
     print("=" * 60)
@@ -48,12 +49,9 @@ def evaluate_model(
     print("\n" + "=" * 60)
     print("CLASSIFICATION REPORT")
     print("=" * 60)
-    print(
-        classification_report(
-            y_test,
-            predictions
-        )
-    )
+    print(classification_report(y_test, predictions))
+
+    # ---------------- Confusion Matrix ----------------
 
     cm = confusion_matrix(
         y_test,
@@ -77,10 +75,42 @@ def evaluate_model(
 
     plt.tight_layout()
 
+    plt.savefig("images/confusion_matrix.png")
+
+    plt.show()
+
+    print("Confusion Matrix saved.")
+
+    # ---------------- Model Comparison ----------------
+
+    plt.figure(figsize=(8, 5))
+
+    comparison = results_df.sort_values(
+        by="Accuracy",
+        ascending=False
+    )
+
+    sns.barplot(
+        data=comparison,
+        x="Model",
+        y="Accuracy",
+        hue="Model",
+        palette="viridis",
+        legend=False
+    )
+
+    plt.title("Model Comparison")
+    plt.xlabel("Machine Learning Models")
+    plt.ylabel("Accuracy")
+
+    plt.xticks(rotation=15)
+
+    plt.tight_layout()
+
     plt.savefig(
-        "images/confusion_matrix.png"
+        "images/model_comparison.png"
     )
 
     plt.show()
 
-    print("\nConfusion Matrix saved successfully.")
+    print("Model Comparison graph saved.")
