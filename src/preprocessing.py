@@ -1,3 +1,5 @@
+import pandas as pd
+
 def explore_data(df):
     """
     Display basic information about the dataset.
@@ -27,4 +29,26 @@ def explore_data(df):
     print("DUPLICATE ROWS")
     print("=" * 60)
     print(df.duplicated().sum())
-    
+
+def preprocess_data(df):
+    """
+    Clean and preprocess the dataset.
+    """
+
+    print("\nStarting preprocessing...\n")
+
+    # Remove customerID
+    df.drop("customerID", axis=1, inplace=True)
+
+    # Convert TotalCharges to numeric
+    df["TotalCharges"] = pd.to_numeric(
+        df["TotalCharges"],
+        errors="coerce"
+    )
+
+    # Remove missing values
+    df.dropna(inplace=True)
+
+    print("Preprocessing completed!")
+
+    return df
