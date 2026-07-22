@@ -1,11 +1,14 @@
 import os
+import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
-    classification_report
+    classification_report,
+    roc_curve,
+    roc_auc_score
 )
 
 
@@ -53,7 +56,10 @@ def evaluate_model(
 
     # ---------------- Confusion Matrix ----------------
 
-    cm = confusion_matrix(y_test, predictions)
+    cm = confusion_matrix(
+        y_test,
+        predictions
+    )
 
     plt.figure(figsize=(6, 5))
 
@@ -104,9 +110,7 @@ def evaluate_model(
 
     plt.tight_layout()
 
-    plt.savefig(
-        "images/model_comparison.png"
-    )
+    plt.savefig("images/model_comparison.png")
 
     plt.show()
 
@@ -116,19 +120,9 @@ def evaluate_model(
 
     if hasattr(model, "feature_importances_"):
 
-        feature_importance = model.feature_importances_
-
-        feature_names = X_test.columns
-
-        importance_df = (
-            sns.load_dataset("tips")
-        )  # temporary initialization
-
-        import pandas as pd
-
         importance_df = pd.DataFrame({
-            "Feature": feature_names,
-            "Importance": feature_importance
+            "Feature": X_test.columns,
+            "Importance": model.feature_importances_
         })
 
         importance_df = importance_df.sort_values(
@@ -151,11 +145,53 @@ def evaluate_model(
 
         plt.tight_layout()
 
-        plt.savefig(
-            "images/feature_importance.png"
-        )
+        plt.savefig("images/feature_importance.png")
 
         plt.show()
 
         print("Feature Importance graph saved.")
-        
+
+    # ---------------- ROC Curve ----------------
+
+    if hasattr(model, "predict_proba"):
+
+        probabilities = model.predict_proba(X_test)[:, 1]
+
+        fpr, tpr, _ = roc_curve(
+            y_test,
+            probabilities
+        )
+
+        auc_score = roc_auc_score(
+            y_test,
+            probabilities
+        )
+
+        plt.figure(figsize=(7, 6))
+
+        plt.plot(
+            fpr,
+            tpr,
+            linewidth=2,
+            label=f"AUC = {auc_score:.3f}"
+        )
+
+        plt.plot(
+            [0, 1],
+            [0, 1],
+            linestyle="--"
+        )
+
+        plt.xlabel("False Positive Rate")
+        plt.ylabel("True Positive Rate")
+        plt.title("ROC Curve")
+
+        plt.legend(loc="lower right")
+
+        plt.tight_layout()
+
+        plt.savefig("images/roc_curve.png")
+
+        plt.show()
+
+        print("ROC Curve saved successfully.")
